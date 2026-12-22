@@ -1,0 +1,90 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Bricolage Grotesque", "Noto Sans Devanagari", "Noto Sans Oriya", system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", "Noto Sans Devanagari", "Noto Sans Oriya", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: #f7f5f0;
+  --color-surface: #ffffff;
+  --color-surface-muted: #eeebe3;
+  --color-ink: #121614;
+  --color-ink-muted: #4a5550;
+  --color-hairline: #d9d5ca;
+
+  --color-banyan: #0f5149;
+  --color-banyan-hover: #0a3c36;
+  --color-banyan-soft: #e3efed;
+  --color-ochre: #9a4a06;
+  --color-ochre-soft: #fbf1e4;
+  --color-crimson: #b42318;
+  --color-crimson-hover: #911a12;
+  --color-crimson-soft: #fdecea;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-body);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  html.dark {
+    --color-canvas: #0c1210;
+    --color-surface: #141e1a;
+    --color-surface-muted: #1b2823;
+    --color-ink: #f4f7f5;
+    --color-ink-muted: #b5c4bc;
+    --color-hairline: #293932;
+
+    --color-banyan: #2e9a8d;
+    --color-banyan-hover: #3ab3a4;
+    --color-banyan-soft: #13312d;
+    --color-ochre: #f2a94c;
+    --color-ochre-soft: #312312;
+    --color-crimson: #e05246;
+    --color-crimson-hover: #eb6b60;
+    --color-crimson-soft: #351816;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-banyan);
+    outline-offset: 2px;
+  }
+}
+
+/* Text scaling options synced to html[data-text-scale] */
+html[data-text-scale="large"] {
+  font-size: 112.5%;
+}
+
+html[data-text-scale="xlarge"] {
+  font-size: 125%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

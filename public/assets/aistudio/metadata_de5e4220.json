@@ -1,0 +1,6 @@
+{
+  "name": "Netra Saathi",
+  "description": "Voice-first, offline-first assistive app for reading printed text and medicine labels, identifying Indian currency notes, sending emergency alerts, and saving spoken reminders.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
