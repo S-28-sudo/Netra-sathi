@@ -2,52 +2,71 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Bricolage Grotesque", "Noto Sans Devanagari", "Noto Sans Oriya", system-ui, sans-serif;
-  --font-body: "Plus Jakarta Sans", "Noto Sans Devanagari", "Noto Sans Oriya", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: "Atkinson Hyperlegible", "Noto Sans Devanagari", "Noto Sans Oriya", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible", "Noto Sans Devanagari", "Noto Sans Oriya", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --color-canvas: #f7f5f0;
-  --color-surface: #ffffff;
-  --color-surface-muted: #eeebe3;
-  --color-ink: #121614;
-  --color-ink-muted: #4a5550;
-  --color-hairline: #d9d5ca;
+  /* Light theme tokens (high-contrast accessible option) */
+  --color-canvas: #ffffff;
+  --color-surface: #f4f4f2;
+  --color-surface-muted: #e6e6e2;
+  --color-ink: #000000;
+  --color-ink-muted: #262626;
+  --color-hairline: #404040;
+  --color-hairline-subtle: #666666;
 
-  --color-banyan: #0f5149;
-  --color-banyan-hover: #0a3c36;
-  --color-banyan-soft: #e3efed;
-  --color-ochre: #9a4a06;
-  --color-ochre-soft: #fbf1e4;
-  --color-crimson: #b42318;
-  --color-crimson-hover: #911a12;
-  --color-crimson-soft: #fdecea;
+  --color-primary: #ffd60a;
+  --color-primary-hover: #f0c400;
+  --color-primary-ink: #000000;
+  --color-primary-border: #000000;
+
+  --color-banyan: #004d40;
+  --color-banyan-hover: #00332b;
+  --color-banyan-soft: #e0f2ef;
+  --color-ochre: #7a3400;
+  --color-ochre-soft: #fff4e2;
+  --color-crimson: #991b1b;
+  --color-crimson-hover: #7f1d1d;
+  --color-crimson-soft: #fde8e8;
+  --color-focus: #000000;
 }
 
 @layer base {
   html {
     font-family: var(--font-body);
+    font-size: 20px;
+    line-height: 1.5;
     background-color: var(--color-canvas);
     color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    scroll-padding-top: 24px;
   }
 
+  /* High-contrast dark theme (default for low-vision users) */
   html.dark {
-    --color-canvas: #0c1210;
-    --color-surface: #141e1a;
-    --color-surface-muted: #1b2823;
-    --color-ink: #f4f7f5;
-    --color-ink-muted: #b5c4bc;
-    --color-hairline: #293932;
+    --color-canvas: #000000;
+    --color-surface: #111111;
+    --color-surface-muted: #1f1f1f;
+    --color-ink: #ffffff;
+    --color-ink-muted: #e5e5e5;
+    --color-hairline: #8f8f8f;
+    --color-hairline-subtle: #5c5c5c;
 
-    --color-banyan: #2e9a8d;
-    --color-banyan-hover: #3ab3a4;
-    --color-banyan-soft: #13312d;
-    --color-ochre: #f2a94c;
-    --color-ochre-soft: #312312;
-    --color-crimson: #e05246;
-    --color-crimson-hover: #eb6b60;
-    --color-crimson-soft: #351816;
+    --color-primary: #ffd60a;
+    --color-primary-hover: #ffe44d;
+    --color-primary-ink: #000000;
+    --color-primary-border: #ffd60a;
+
+    --color-banyan: #ffd60a;
+    --color-banyan-hover: #ffe44d;
+    --color-banyan-soft: #241f00;
+    --color-ochre: #ffd60a;
+    --color-ochre-soft: #241a00;
+    --color-crimson: #ff7b72;
+    --color-crimson-hover: #ff9c94;
+    --color-crimson-soft: #29100f;
+    --color-focus: #ffd60a;
   }
 
   body {
@@ -55,29 +74,90 @@
     background-color: var(--color-canvas);
     color: var(--color-ink);
     min-height: 100vh;
+    line-height: 1.5;
   }
 
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
   }
 
+  h1 {
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  h1:focus {
+    outline: 4px solid var(--color-focus);
+    outline-offset: 6px;
+    border-radius: 0.5rem;
+  }
+
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
 
+  /* Thick, unmistakable keyboard focus outline */
   :focus-visible {
-    outline: 3px solid var(--color-banyan);
-    outline-offset: 2px;
+    outline: 4px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+
+  /* Ensure form controls respect contrast cleanly */
+  input, select, textarea {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  ::placeholder {
+    color: var(--color-ink-muted);
+    opacity: 0.85;
+  }
+
+  /* Crisp high-contrast range slider track */
+  input[type="range"] {
+    accent-color: var(--color-primary);
+  }
+
+  /* Bespoke accessible checkbox appearance */
+  input[type="checkbox"] {
+    accent-color: var(--color-primary);
   }
 }
 
-/* Text scaling options synced to html[data-text-scale] */
+/* Skip to main content link — first focusable element on every page */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  background-color: var(--color-primary);
+  color: var(--color-primary-ink);
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 0.875rem 1.25rem;
+  min-height: 56px;
+  border: 3px solid var(--color-primary-border);
+  border-radius: 0.5rem;
+  text-decoration: underline;
+  display: inline-flex;
+  align-items: center;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  left: 0.75rem;
+  top: 0.75rem;
+  outline: 4px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/* Text scaling options (20px base -> 22px -> 25px) */
 html[data-text-scale="large"] {
-  font-size: 112.5%;
+  font-size: 22px;
 }
 
 html[data-text-scale="xlarge"] {
-  font-size: 125%;
+  font-size: 25px;
 }
 
 @media (prefers-reduced-motion: reduce) {

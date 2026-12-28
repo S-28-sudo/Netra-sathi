@@ -19,7 +19,7 @@ import {
 } from './scanRules';
 
 const STORAGE_KEYS = {
-  settings: 'netra_saathi.settings.v1',
+  settings: 'netra_saathi.settings.v2',
   contacts: 'netra_saathi.contacts.v1',
   reminders: 'netra_saathi.reminders.v1',
   voiceNotes: 'netra_saathi.voice_notes_meta.v1',
@@ -32,9 +32,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
   language: 'en',
   demoMode: true,
   textScale: 'normal',
-  highContrast: false,
+  highContrast: true,
   speechRate: 0.95,
-  autoSpeak: true,
+  autoSpeak: false,
 };
 
 function readJson<T>(key: string, fallback: T): T {
@@ -246,7 +246,11 @@ type SpeechRecognitionCtor = new () => {
   maxAlternatives: number;
   start: () => void;
   stop: () => void;
-  onresult: ((event: { results: ArrayLike<{ 0: { transcript: string } }> }) => void) | null;
+  onresult:
+    | ((event: {
+        results: ArrayLike<{ 0: { transcript: string }; isFinal?: boolean }>;
+      }) => void)
+    | null;
   onerror: ((event: { error: string }) => void) | null;
   onend: (() => void) | null;
 };

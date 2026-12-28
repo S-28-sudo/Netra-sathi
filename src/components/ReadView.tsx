@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Camera, Upload, Play, Pause, RotateCcw, Square, AlertTriangle, FileText, Pill } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Camera, Upload, Play, Pause, RotateCcw, Square, AlertTriangle, FileText, Pill, Check, Volume2, Copy, Trash2 } from 'lucide-react';
 import type { AppStrings } from '../lib/strings';
 import type { ReadMode, ReadScanResult } from '../lib/types';
 import { checkServerHealth, fileToDataUrl, getPracticeReadResult, scanReadImage } from '../lib/deviceBridge';
@@ -28,6 +28,7 @@ export function ReadView({
   const [result, setResult] = useState<ReadScanResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string>('');
   const [isPaused, setIsPaused] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [scanAvailable, setScanAvailable] = useState<boolean | null>(null);
@@ -71,15 +72,19 @@ export function ReadView({
   const handleFile = async (file: File | undefined, source: 'camera' | 'upload') => {
     if (!file) return;
     setError(null);
+    setStatusMessage(t.scanningNow);
     setLoading(true);
     try {
       const dataUrl = await fileToDataUrl(file);
       setPreviewUrl(dataUrl);
       const scanRes = await scanReadImage(dataUrl, mode, source);
       setResult(scanRes);
+      setStatusMessage(`Scan complete. ${scanRes.lines.length} readable line${scanRes.lines.length === 1 ? '' : 's'} found.`);
       if (autoSpeak) announceResult(scanRes);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to read this image.');
+      const msg = err instanceof Error ? err.message : 'Unable to read this image.';
+      setError(msg);
+      setStatusMessage('');
     } finally {
       setLoading(false);
     }
@@ -90,280 +95,339 @@ export function ReadView({
     setPreviewUrl(null);
     const sample = getPracticeReadResult(mode);
     setResult(sample);
+    setStatusMessage(`Loaded practice sample. ${sample.lines.length} readable lines ready.`);
     if (autoSpeak) announceResult(sample);
+  };
+
+  const handleCopyAll = async () => {
+    if (!result || result.lines.length === 0) return;
+    const text = result.lines.join('\n');
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        setStatusMessage('Copied all recognized lines to clipboard.');
+      } else {
+        setError('Clipboard copy is not available in this browser.');
+      }
+    } catch {
+      setError('Could not copy text to clipboard. You can select the lines directly.');
+    }
+  };
+
+  const handleClear = () => {
+    onStopSpeech();
+    setIsPaused(false);
+    setResult(null);
+    setPreviewUrl(null);
+    setError(null);
+    setStatusMessage('Cleared scan result.');
   };
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-2">
-          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[var(--color-ink)]">
-            {t.readTitle}
-          </h1>
-          <p className="text-base text-[var(--color-ink-muted)] max-w-[60ch]">
-            {t.readDesc}
-          </p>
-        </div>
-
-        {/* Mode selector: Printed text | Medicine label */}
-        <div className="grid grid-cols-2 gap-1.5 p-1.5 bg-[var(--color-surface-muted)] rounded-2xl shrink-0" role="tablist" aria-label="Reading mode">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'text'}
-            onClick={() => { onModeChange('text'); setResult(null); setError(null); }}
-            className={`min-h-[46px] px-4 rounded-xl text-sm font-semibold whitespace-nowrap flex items-center justify-center gap-2 transition-colors cursor-pointer ${
-              mode === 'text'
-                ? 'bg-[var(--color-surface)] text-[var(--color-banyan)] shadow-sm'
-                : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
-            }`}
-          >
-            <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>{t.modeText}</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'medicine'}
-            onClick={() => { onModeChange('medicine'); setResult(null); setError(null); }}
-            className={`min-h-[46px] px-4 rounded-xl text-sm font-semibold whitespace-nowrap flex items-center justify-center gap-2 transition-colors cursor-pointer ${
-              mode === 'medicine'
-                ? 'bg-[var(--color-surface)] text-[var(--color-ochre)] shadow-sm'
-                : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
-            }`}
-          >
-            <Pill className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>{t.modeMedicine}</span>
-          </button>
-        </div>
+      <div className="space-y-3">
+        <h1 tabIndex={-1} className="font-display text-3xl sm:text-4xl font-bold leading-tight text-[var(--color-ink)]">
+          {t.readTitle}
+        </h1>
+        <p className="text-base text-[var(--color-ink-muted)] leading-relaxed">
+          {t.readDesc}
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        {/* Left: Capture controls */}
-        <div className="lg:col-span-5 bg-[var(--color-surface)] border border-[var(--color-hairline)] rounded-3xl p-6 sm:p-8 flex flex-col gap-5">
-          {scanAvailable === false && (
-            <div className="rounded-2xl bg-[var(--color-crimson-soft)] border border-[var(--color-crimson)]/40 p-3.5 text-sm text-[var(--color-ink)]" role="status">
-              Live image scanning is currently unavailable on this server. You can still use the practice sample below.
-            </div>
-          )}
+      {/* Mode switcher using semantic button group with aria-pressed + icon + underline */}
+      <div role="group" aria-label="Reading mode" className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button
+          type="button"
+          aria-pressed={mode === 'text'}
+          onClick={() => { onModeChange('text'); setResult(null); setPreviewUrl(null); setError(null); setStatusMessage('Switched to printed text mode.'); }}
+          className={`min-h-[56px] px-5 py-3 rounded-xl border-2 text-base font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors ${
+            mode === 'text'
+              ? 'bg-[var(--color-surface-muted)] border-[var(--color-focus)] text-[var(--color-ink)] underline decoration-2 underline-offset-4'
+              : 'bg-[var(--color-surface)] border-[var(--color-hairline)] hover:border-[var(--color-focus)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]'
+          }`}
+        >
+          {mode === 'text' && <Check className="w-5 h-5 shrink-0" aria-hidden="true" />}
+          <FileText className="w-5 h-5 shrink-0" aria-hidden="true" />
+          <span>{t.modeText}</span>
+        </button>
 
-          {mode === 'medicine' && (
-            <div className="bg-[var(--color-ochre-soft)] border border-[var(--color-ochre)]/30 rounded-2xl p-4 flex items-start gap-3">
-              <AlertTriangle className="w-5 h-5 text-[var(--color-ochre)] shrink-0 mt-0.5" aria-hidden="true" />
-              <p className="text-sm leading-relaxed text-[var(--color-ink)]">
-                {t.medicineSafetyNote}
-              </p>
-            </div>
-          )}
+        <button
+          type="button"
+          aria-pressed={mode === 'medicine'}
+          onClick={() => { onModeChange('medicine'); setResult(null); setPreviewUrl(null); setError(null); setStatusMessage('Switched to medicine label mode.'); }}
+          className={`min-h-[56px] px-5 py-3 rounded-xl border-2 text-base font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors ${
+            mode === 'medicine'
+              ? 'bg-[var(--color-surface-muted)] border-[var(--color-focus)] text-[var(--color-ink)] underline decoration-2 underline-offset-4'
+              : 'bg-[var(--color-surface)] border-[var(--color-hairline)] hover:border-[var(--color-focus)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]'
+          }`}
+        >
+          {mode === 'medicine' && <Check className="w-5 h-5 shrink-0" aria-hidden="true" />}
+          <Pill className="w-5 h-5 shrink-0" aria-hidden="true" />
+          <span>{t.modeMedicine}</span>
+        </button>
+      </div>
 
-          <div className="space-y-3">
-            <input
-              ref={cameraInputRef}
-              type="file"
-              accept="image/*"
-              capture="environment"
-              className="hidden"
-              onChange={(e) => {
-                void handleFile(e.target.files?.[0], 'camera');
-                e.currentTarget.value = '';
-              }}
-            />
-            <input
-              ref={uploadInputRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => {
-                void handleFile(e.target.files?.[0], 'upload');
-                e.currentTarget.value = '';
-              }}
-            />
-
-            <button
-              type="button"
-              onClick={() => cameraInputRef.current?.click()}
-              disabled={loading}
-              className="w-full min-h-[56px] px-5 py-3 rounded-2xl bg-[var(--color-banyan)] text-white hover:bg-[var(--color-banyan-hover)] font-semibold text-base flex items-center justify-center gap-3 transition-colors cursor-pointer disabled:opacity-60"
-            >
-              <Camera className="w-5 h-5 shrink-0" aria-hidden="true" />
-              <span>{t.scanCamera}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => uploadInputRef.current?.click()}
-              disabled={loading}
-              className="w-full min-h-[52px] px-5 py-3 rounded-2xl border border-[var(--color-hairline)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-semibold text-base flex items-center justify-center gap-3 transition-colors cursor-pointer disabled:opacity-60"
-            >
-              <Upload className="w-5 h-5 shrink-0" aria-hidden="true" />
-              <span>{t.uploadPhoto}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handlePractice}
-              disabled={loading}
-              className="w-full min-h-[52px] px-5 py-3 rounded-2xl bg-[var(--color-surface-muted)] text-[var(--color-ink)] hover:bg-[var(--color-hairline)]/60 font-semibold text-base flex items-center justify-center gap-3 transition-colors cursor-pointer disabled:opacity-60"
-            >
-              <Play className="w-5 h-5 shrink-0" aria-hidden="true" />
-              <span>{t.tryPracticeSample}</span>
-            </button>
-          </div>
-
-          {previewUrl && (
-            <div className="mt-2 rounded-2xl overflow-hidden border border-[var(--color-hairline)] bg-[var(--color-surface-muted)]">
-              <img
-                src={previewUrl}
-                alt="Captured document preview"
-                referrerPolicy="no-referrer"
-                className="w-full max-h-56 object-contain"
-              />
-            </div>
-          )}
-
-          {result?.source === 'practice' && mode === 'medicine' && (
-            <div className="rounded-2xl border border-dashed border-[var(--color-ochre)]/60 bg-[var(--color-ochre-soft)]/60 p-4 text-center space-y-1">
-              <p className="text-xs font-semibold text-[var(--color-ochre)]">
-                FICTIONAL PRACTICE SAMPLE
-              </p>
-              <p className="font-display text-lg font-bold text-[var(--color-ink)]">
-                Paracetamol Tablets IP · 500 mg
-              </p>
-              <p className="font-mono text-sm text-[var(--color-ink-muted)] tabular-nums">
-                MFG 04/2022 · EXP 03/2024
-              </p>
-            </div>
-          )}
+      {scanAvailable === false && (
+        <div role="status" aria-live="polite" className="rounded-2xl border-2 border-[var(--color-crimson)] bg-[var(--color-crimson-soft)] p-5 flex items-start gap-3 text-base text-[var(--color-ink)]">
+          <AlertTriangle className="w-6 h-6 text-[var(--color-crimson)] shrink-0 mt-0.5" aria-hidden="true" />
+          <span>Notice: Live image scanning is currently unavailable on this server. You can use the practice sample below.</span>
         </div>
+      )}
 
-        {/* Right: Results & spoken playback controls */}
-        <div className="lg:col-span-7 bg-[var(--color-surface)] border border-[var(--color-hairline)] rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-6">
-          <div className="space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-display text-xl font-bold text-[var(--color-ink)]">
-                {t.lineByLine}
-              </h2>
-              {result && (
-                <span className="text-sm text-[var(--color-ink-muted)] tabular-nums">
-                  {result.source === 'practice' ? 'Practice sample' : 'Scanned image'}
-                </span>
-              )}
-            </div>
+      {mode === 'medicine' && (
+        <div className="rounded-2xl border-2 border-[var(--color-ochre)] bg-[var(--color-ochre-soft)] p-5 flex items-start gap-3 text-base text-[var(--color-ink)]">
+          <AlertTriangle className="w-6 h-6 text-[var(--color-ochre)] shrink-0 mt-0.5" aria-hidden="true" />
+          <p><strong>Safety notice:</strong> {t.medicineSafetyNote}</p>
+        </div>
+      )}
 
-            {loading && (
-              <div className="py-12 text-center text-base font-medium text-[var(--color-banyan)]" role="status">
-                {t.scanningNow}
-              </div>
-            )}
+      {/* Single-column capture actions — one primary button (#FFD60A) */}
+      <section aria-label="Capture image" className="space-y-3">
+        <input
+          ref={cameraInputRef}
+          id="read-camera-input"
+          type="file"
+          accept="image/*"
+          capture="environment"
+          aria-label={t.scanCamera}
+          className="sr-only"
+          tabIndex={-1}
+          onChange={(e) => {
+            void handleFile(e.target.files?.[0], 'camera');
+            e.currentTarget.value = '';
+          }}
+        />
+        <input
+          ref={uploadInputRef}
+          id="read-upload-input"
+          type="file"
+          accept="image/*"
+          aria-label={t.uploadPhoto}
+          className="sr-only"
+          tabIndex={-1}
+          onChange={(e) => {
+            void handleFile(e.target.files?.[0], 'upload');
+            e.currentTarget.value = '';
+          }}
+        />
 
-            {!loading && error && (
-              <div className="rounded-2xl bg-[var(--color-crimson-soft)] border border-[var(--color-crimson)]/40 p-4 text-sm text-[var(--color-ink)]" role="alert">
-                {error}
-              </div>
-            )}
+        <button
+          type="button"
+          onClick={() => cameraInputRef.current?.click()}
+          disabled={loading}
+          className="w-full min-h-[64px] px-6 py-3 rounded-2xl bg-[var(--color-primary)] text-[var(--color-primary-ink)] border-2 border-[var(--color-primary-border)] hover:bg-[var(--color-primary-hover)] font-bold text-lg flex items-center justify-center gap-3 cursor-pointer disabled:opacity-60 transition-colors"
+        >
+          <Camera className="w-6 h-6 shrink-0" aria-hidden="true" />
+          <span>{t.scanCamera}</span>
+        </button>
 
-            {!loading && !error && !result && (
-              <p className="py-10 text-base text-[var(--color-ink-muted)] leading-relaxed">
-                {t.noScanYet}
-              </p>
-            )}
+        <button
+          type="button"
+          onClick={() => uploadInputRef.current?.click()}
+          disabled={loading}
+          className="w-full min-h-[56px] px-6 py-3 rounded-2xl border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-3 cursor-pointer disabled:opacity-60 transition-colors"
+        >
+          <Upload className="w-5 h-5 shrink-0" aria-hidden="true" />
+          <span>{t.uploadPhoto}</span>
+        </button>
 
-            {!loading && result && (
-              <div className="space-y-5">
-                {result.mode === 'medicine' && result.medicine && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-5 border-b border-[var(--color-hairline)]">
-                    <div className="space-y-1">
-                      <p className="text-sm font-medium text-[var(--color-ink-muted)]">
-                        {t.strengthLabel}
-                      </p>
-                      <p className="font-display text-2xl font-bold text-[var(--color-ink)] tabular-nums">
-                        {result.medicine.strengths.length > 0
-                          ? result.medicine.strengths.join(', ')
-                          : t.strengthNotFound}
-                      </p>
-                    </div>
-                    <div className="space-y-1">
-                      <p className="text-sm font-medium text-[var(--color-ink-muted)]">
-                        {t.expiryLabel}
-                      </p>
-                      <p
-                        className={`font-display text-2xl font-bold tabular-nums ${
-                          result.medicine.expiryIsPast ? 'text-[var(--color-crimson)]' : 'text-[var(--color-ink)]'
-                        }`}
-                      >
-                        {result.medicine.possibleExpiry || t.expiryNotFound}
-                      </p>
-                      {result.medicine.expiryIsPast && (
-                        <p className="text-sm font-semibold text-[var(--color-crimson)] flex items-start gap-1.5 pt-1">
-                          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-                          <span>{t.expiryPastWarning}</span>
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                )}
+        <button
+          type="button"
+          onClick={handlePractice}
+          disabled={loading}
+          className="w-full min-h-[56px] px-6 py-3 rounded-2xl border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-canvas)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-3 cursor-pointer disabled:opacity-60 transition-colors"
+        >
+          <Play className="w-5 h-5 shrink-0" aria-hidden="true" />
+          <span>{t.tryPracticeSample}</span>
+        </button>
+      </section>
 
-                <ol className="space-y-2.5" aria-label={t.lineByLine}>
-                  {result.lines.map((line, idx) => (
-                    <li
-                      key={`${idx}-${line.slice(0, 12)}`}
-                      className="flex items-start gap-3 pb-2.5 border-b border-[var(--color-hairline)]/60 last:border-b-0"
-                    >
-                      <span className="font-mono text-xs text-[var(--color-ink-muted)] tabular-nums mt-1 shrink-0 w-6">
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => { setIsPaused(false); onSpeak(line); }}
-                        className="text-left text-base leading-relaxed text-[var(--color-ink)] hover:text-[var(--color-banyan)] transition-colors cursor-pointer flex-1"
-                      >
-                        {line}
-                      </button>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            )}
-          </div>
+      {previewUrl && (
+        <figure className="rounded-2xl overflow-hidden border-2 border-[var(--color-hairline)] bg-[var(--color-surface)] p-4 space-y-2">
+          <img
+            src={previewUrl}
+            alt="Captured document preview"
+            referrerPolicy="no-referrer"
+            className="w-full max-h-72 object-contain mx-auto rounded-lg"
+          />
+          <figcaption className="text-sm text-[var(--color-ink-muted)] text-center">
+            Selected image preview
+          </figcaption>
+        </figure>
+      )}
 
+      {/* Results & live regions */}
+      <section aria-labelledby="read-results-heading" className="border-t-2 border-[var(--color-hairline-subtle)] pt-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="read-results-heading" className="font-display text-2xl font-bold text-[var(--color-ink)]">
+            {t.lineByLine}
+          </h2>
           {result && (
-            <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-[var(--color-hairline)]">
-              <button
-                type="button"
-                onClick={() => announceResult(result)}
-                className="min-h-[48px] px-5 py-2.5 rounded-xl bg-[var(--color-banyan)] text-white hover:bg-[var(--color-banyan-hover)] text-sm font-semibold flex items-center gap-2 cursor-pointer"
-              >
-                <RotateCcw className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>{t.repeatLast}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  if (isPaused) {
-                    onResumeSpeech();
-                    setIsPaused(false);
-                  } else {
-                    onPauseSpeech();
-                    setIsPaused(true);
-                  }
-                }}
-                className="min-h-[48px] px-5 py-2.5 rounded-xl border border-[var(--color-hairline)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] text-sm font-semibold flex items-center gap-2 cursor-pointer"
-              >
-                {isPaused ? <Play className="w-4 h-4 shrink-0" aria-hidden="true" /> : <Pause className="w-4 h-4 shrink-0" aria-hidden="true" />}
-                <span>{isPaused ? t.resumeReading : t.pauseReading}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => { onStopSpeech(); setIsPaused(false); }}
-                className="min-h-[48px] px-5 py-2.5 rounded-xl border border-[var(--color-hairline)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] text-sm font-semibold flex items-center gap-2 cursor-pointer"
-              >
-                <Square className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>{t.stopSpeaking}</span>
-              </button>
-            </div>
+            <span className="text-sm font-bold text-[var(--color-ink-muted)] px-3 py-1 rounded-lg border border-[var(--color-hairline)] bg-[var(--color-surface)]">
+              {result.source === 'practice' ? 'Practice sample' : 'Scanned image'}
+            </span>
           )}
         </div>
-      </div>
+
+        <div role="status" aria-live="polite" className={loading || statusMessage ? 'block' : 'sr-only'}>
+          {loading ? (
+            <div className="p-5 rounded-2xl border-2 border-[var(--color-focus)] bg-[var(--color-surface)] text-base font-bold text-[var(--color-ink)]">
+              Loading: {t.scanningNow}
+            </div>
+          ) : statusMessage ? (
+            <div className="p-4 rounded-2xl border-2 border-[var(--color-hairline)] bg-[var(--color-surface)] text-base text-[var(--color-ink)]">
+              {statusMessage}
+            </div>
+          ) : null}
+        </div>
+
+        {!loading && error && (
+          <div role="alert" className="rounded-2xl border-2 border-[var(--color-crimson)] bg-[var(--color-crimson-soft)] p-5 flex items-start gap-3 text-base text-[var(--color-ink)]">
+            <AlertTriangle className="w-6 h-6 text-[var(--color-crimson)] shrink-0 mt-0.5" aria-hidden="true" />
+            <span><strong>Error:</strong> {error}</span>
+          </div>
+        )}
+
+        {!loading && !error && !result && (
+          <div className="rounded-2xl border-2 border-dashed border-[var(--color-hairline)] p-6 text-base text-[var(--color-ink-muted)] leading-relaxed">
+            {t.noScanYet}
+          </div>
+        )}
+
+        {!loading && result && (
+          <div className="space-y-6">
+            {result.source === 'practice' && mode === 'medicine' && (
+              <div className="rounded-2xl border-2 border-dashed border-[var(--color-ochre)] bg-[var(--color-ochre-soft)] p-5 space-y-1">
+                <p className="text-sm font-bold text-[var(--color-ink)]">
+                  [FICTIONAL PRACTICE SAMPLE — NOT REAL MEDICINE]
+                </p>
+                <p className="font-display text-lg font-bold text-[var(--color-ink)]">
+                  Paracetamol Tablets IP · 500 mg
+                </p>
+                <p className="font-mono text-base text-[var(--color-ink-muted)] tabular-nums">
+                  MFG 04/2022 · EXP 03/2024
+                </p>
+              </div>
+            )}
+
+            {result.mode === 'medicine' && result.medicine && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-5 border-b-2 border-[var(--color-hairline-subtle)]">
+                <div className="p-5 rounded-2xl border-2 border-[var(--color-hairline)] bg-[var(--color-surface)] space-y-1">
+                  <p className="text-sm font-bold text-[var(--color-ink-muted)]">
+                    {t.strengthLabel}
+                  </p>
+                  <p className="font-display text-2xl font-bold text-[var(--color-ink)] tabular-nums">
+                    {result.medicine.strengths.length > 0
+                      ? result.medicine.strengths.join(', ')
+                      : t.strengthNotFound}
+                  </p>
+                </div>
+
+                <div
+                  className={`p-5 rounded-2xl border-2 space-y-1 ${
+                    result.medicine.expiryIsPast
+                      ? 'border-[var(--color-crimson)] bg-[var(--color-crimson-soft)]'
+                      : 'border-[var(--color-hairline)] bg-[var(--color-surface)]'
+                  }`}
+                >
+                  <p className="text-sm font-bold text-[var(--color-ink-muted)]">
+                    {t.expiryLabel}
+                  </p>
+                  <p className="font-display text-2xl font-bold text-[var(--color-ink)] tabular-nums">
+                    {result.medicine.possibleExpiry || t.expiryNotFound}
+                  </p>
+                  {result.medicine.expiryIsPast && (
+                    <p className="text-base font-bold text-[var(--color-ink)] flex items-start gap-2 pt-1">
+                      <AlertTriangle className="w-5 h-5 text-[var(--color-crimson)] shrink-0 mt-1" aria-hidden="true" />
+                      <span>Warning (Past date): {t.expiryPastWarning}</span>
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <ol className="space-y-3" aria-label={t.lineByLine}>
+              {result.lines.map((line, idx) => (
+                <li key={`${idx}-${line.slice(0, 12)}`}>
+                  <button
+                    type="button"
+                    onClick={() => { setIsPaused(false); onSpeak(line); }}
+                    className="group w-full min-h-[60px] p-4 rounded-2xl border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-muted)] text-left flex items-start gap-3 cursor-pointer transition-colors"
+                  >
+                    <span className="font-mono text-base font-bold text-[var(--color-ink-muted)] tabular-nums shrink-0 pt-0.5">
+                      {String(idx + 1).padStart(2, '0')}.
+                    </span>
+                    <span className="text-base leading-relaxed text-[var(--color-ink)] break-words flex-1">
+                      {line}
+                    </span>
+                    <span className="shrink-0 inline-flex items-center gap-1.5 text-sm font-bold text-[var(--color-ink-muted)] group-hover:text-[var(--color-ink)] pt-0.5">
+                      <Volume2 className="w-5 h-5 shrink-0" aria-hidden="true" />
+                      <span className="hidden sm:inline">Speak</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+
+            {/* Optional read-aloud controls */}
+            <div className="space-y-3 pt-4 border-t-2 border-[var(--color-hairline-subtle)]">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <button
+                  type="button"
+                  onClick={() => announceResult(result)}
+                  className="min-h-[56px] px-4 py-3 rounded-xl border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                >
+                  <RotateCcw className="w-5 h-5 shrink-0" aria-hidden="true" />
+                  <span>Read aloud</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (isPaused) {
+                      onResumeSpeech();
+                      setIsPaused(false);
+                    } else {
+                      onPauseSpeech();
+                      setIsPaused(true);
+                    }
+                  }}
+                  className="min-h-[56px] px-4 py-3 rounded-xl border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-canvas)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                >
+                  {isPaused ? <Play className="w-5 h-5 shrink-0" aria-hidden="true" /> : <Pause className="w-5 h-5 shrink-0" aria-hidden="true" />}
+                  <span>{isPaused ? t.resumeReading : t.pauseReading}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { onStopSpeech(); setIsPaused(false); }}
+                  className="min-h-[56px] px-4 py-3 rounded-xl border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-canvas)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                >
+                  <Square className="w-5 h-5 shrink-0" aria-hidden="true" />
+                  <span>{t.stopSpeaking}</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => void handleCopyAll()}
+                  className="min-h-[56px] px-4 py-3 rounded-xl border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                >
+                  <Copy className="w-5 h-5 shrink-0" aria-hidden="true" />
+                  <span>Copy all text</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleClear}
+                  className="min-h-[56px] px-4 py-3 rounded-xl border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-canvas)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                >
+                  <Trash2 className="w-5 h-5 shrink-0" aria-hidden="true" />
+                  <span>Clear result</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </section>
     </div>
   );
 }
