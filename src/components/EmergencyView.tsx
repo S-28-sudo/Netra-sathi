@@ -116,7 +116,7 @@ export function EmergencyView({
             <button
               type="button"
               onClick={onOpenSettings}
-              className="w-full min-h-[60px] px-6 py-3 rounded-2xl bg-[var(--color-primary)] text-[var(--color-primary-ink)] border-2 border-[var(--color-primary-border)] hover:bg-[var(--color-primary-hover)] font-bold text-lg flex items-center justify-center gap-3 cursor-pointer transition-colors"
+              className="ns-btn ns-btn-primary w-full min-h-[60px] px-6 py-3 rounded-[0.8rem] bg-[var(--color-primary)] text-[var(--color-primary-ink)] border-2 border-[var(--color-primary-border)] hover:bg-[var(--color-primary-hover)] font-bold text-lg flex items-center justify-center gap-3 cursor-pointer transition-colors"
             >
               <Settings className="w-6 h-6 shrink-0" aria-hidden="true" />
               <span>{t.emergencyManageContacts}</span>
@@ -129,7 +129,7 @@ export function EmergencyView({
               type="button"
               onClick={handlePrimaryClick}
               disabled={dispatching}
-              className="w-full min-h-[84px] px-6 py-5 rounded-2xl bg-[var(--color-primary)] text-[var(--color-primary-ink)] border-2 border-[var(--color-primary-border)] hover:bg-[var(--color-primary-hover)] font-display text-2xl font-bold flex items-center justify-center gap-3 cursor-pointer disabled:opacity-60 transition-colors"
+              className="ns-btn-home-main ns-btn-primary w-full min-h-[84px] px-6 py-5 rounded-[0.8rem] bg-[var(--color-primary)] text-[var(--color-primary-ink)] border-2 border-[var(--color-primary-border)] hover:bg-[var(--color-primary-hover)] font-display text-2xl font-bold flex items-center justify-center gap-3 cursor-pointer disabled:opacity-60 transition-colors"
             >
               <ShieldAlert className="w-7 h-7 shrink-0" aria-hidden="true" />
               <span>{dispatching ? 'Preparing alert…' : demoMode ? t.emergencyDemoBtn : t.emergencyLiveBtn}</span>
@@ -144,11 +144,11 @@ export function EmergencyView({
         )}
 
         {!demoMode && contacts.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {firstContact && (
               <a
                 href={buildTelHref(firstContact.phone)}
-                className="min-h-[56px] px-5 py-3 rounded-xl border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-2 transition-colors"
+                className="ns-btn ns-btn-secondary w-full min-h-[56px] px-5 py-3 rounded-[0.8rem] border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-2 transition-colors"
               >
                 <Phone className="w-5 h-5 shrink-0" aria-hidden="true" />
                 <span>{t.emergencyCallFirst}</span>
@@ -157,7 +157,7 @@ export function EmergencyView({
             {smsBody && (
               <a
                 href={buildSmsHref(allPhones, smsBody)}
-                className="min-h-[56px] px-5 py-3 rounded-xl border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-2 transition-colors"
+                className="ns-btn ns-btn-secondary w-full min-h-[56px] px-5 py-3 rounded-[0.8rem] border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-2 transition-colors"
               >
                 <MessageSquare className="w-5 h-5 shrink-0" aria-hidden="true" />
                 <span>{t.emergencyOpenSms}</span>
@@ -179,7 +179,7 @@ export function EmergencyView({
           <button
             type="button"
             onClick={onOpenSettings}
-            className="min-h-[56px] px-5 py-2 rounded-xl border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] text-base font-bold cursor-pointer transition-colors"
+            className="ns-btn ns-btn-secondary min-h-[56px] px-5 py-2 rounded-[0.8rem] border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] text-base font-bold cursor-pointer transition-colors"
           >
             Edit contacts
           </button>
@@ -274,7 +274,7 @@ export function EmergencyView({
             <p className="text-base leading-relaxed text-[var(--color-ink)]">
               {t.emergencyConfirmBody}
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               <button
                 ref={cancelBtnRef}
                 type="button"
@@ -282,14 +282,14 @@ export function EmergencyView({
                   setConfirmOpen(false);
                   primaryBtnRef.current?.focus();
                 }}
-                className="min-h-[56px] px-5 py-3 rounded-xl border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-surface)] text-[var(--color-ink)] font-bold text-base cursor-pointer transition-colors"
+                className="ns-btn ns-btn-secondary w-full min-h-[56px] px-5 py-3 rounded-[0.8rem] border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-surface)] text-[var(--color-ink)] font-bold text-base cursor-pointer transition-colors"
               >
                 {t.emergencyCancel}
               </button>
               <button
                 type="button"
                 onClick={() => void runAlert()}
-                className="min-h-[56px] px-5 py-3 rounded-xl bg-[var(--color-primary)] text-[var(--color-primary-ink)] border-2 border-[var(--color-primary-border)] hover:bg-[var(--color-primary-hover)] font-bold text-base cursor-pointer transition-colors"
+                className="ns-btn ns-btn-primary w-full min-h-[56px] px-5 py-3 rounded-[0.8rem] bg-[var(--color-primary)] text-[var(--color-primary-ink)] border-2 border-[var(--color-primary-border)] hover:bg-[var(--color-primary-hover)] font-bold text-base cursor-pointer transition-colors"
               >
                 {t.emergencyConfirmSend}
               </button>

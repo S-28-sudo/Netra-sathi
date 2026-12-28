@@ -4,6 +4,9 @@ import {
   computeWaveformBars,
   computeFallbackBars,
   computeReducedMotionBars,
+  computeTimeDomainWave,
+  smoothWaveformBars,
+  updatePeakCaps,
   classifyAudioLevel,
   formatAudioLevelLabel,
 } from '../src/lib/audioWaveform.ts';
@@ -56,4 +59,28 @@ test('classifyAudioLevel and formatAudioLevelLabel return plain-language labels'
   assert.equal(formatAudioLevelLabel('quiet'), 'Quiet');
   assert.equal(formatAudioLevelLabel('moderate'), 'Speaking');
   assert.equal(formatAudioLevelLabel('strong'), 'Strong');
+});
+
+test('smoothWaveformBars attacks faster than it releases and stays clamped', () => {
+  const attacked = smoothWaveformBars([0.1, 0.9], [0.9, 0.1], 0.5, 0.2);
+  assert.equal(attacked.length, 2);
+  assert.equal(attacked[0], 0.5);
+  assert.equal(attacked[1], 0.74);
+  assert.deepEqual(smoothWaveformBars([], []), []);
+});
+
+test('updatePeakCaps holds rising peaks and decays falling peaks gently', () => {
+  const peaks = updatePeakCaps([0.2, 0.8], [0.6, 0.3], 0.05);
+  assert.equal(peaks[0], 0.6);
+  assert.equal(peaks[1], 0.75);
+});
+
+test('computeTimeDomainWave normalizes silence to zero and clips safely to [-1, 1]', () => {
+  const silent = computeTimeDomainWave([128, 128, 128, 128], 4);
+  assert.deepEqual(silent, [0, 0, 0, 0]);
+  const loud = computeTimeDomainWave([0, 255, 128], 3);
+  assert.equal(loud[0], -1);
+  assert.equal(loud[1], 1);
+  assert.equal(loud[2], 0);
+  assert.deepEqual(computeTimeDomainWave([], 0), []);
 });

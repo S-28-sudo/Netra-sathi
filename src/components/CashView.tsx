@@ -105,7 +105,7 @@ export function CashView({ t, onSpeak, autoSpeak }: CashViewProps) {
         <p><strong>Notice:</strong> {t.cashDisclaimer}</p>
       </div>
 
-      <section aria-label="Capture banknote image" className="space-y-3">
+      <section aria-label="Capture banknote image" className="space-y-4">
         <input
           ref={cameraInputRef}
           type="file"
@@ -136,9 +136,9 @@ export function CashView({ t, onSpeak, autoSpeak }: CashViewProps) {
           type="button"
           onClick={() => cameraInputRef.current?.click()}
           disabled={loading}
-          className="w-full min-h-[64px] px-6 py-3 rounded-2xl bg-[var(--color-primary)] text-[var(--color-primary-ink)] border-2 border-[var(--color-primary-border)] hover:bg-[var(--color-primary-hover)] font-bold text-lg flex items-center justify-center gap-3 cursor-pointer disabled:opacity-60 transition-colors"
+          className="ns-btn-capture ns-btn-primary w-full min-h-[64px] px-6 py-4 rounded-[0.8rem] bg-[var(--color-primary)] text-[var(--color-primary-ink)] border-2 border-[var(--color-primary-border)] hover:bg-[var(--color-primary-hover)] font-bold text-lg flex items-center justify-center gap-3 cursor-pointer disabled:opacity-60 transition-colors"
         >
-          <Camera className="w-6 h-6 shrink-0" aria-hidden="true" />
+          <Camera className="w-7 h-7 shrink-0" aria-hidden="true" />
           <span>{t.scanCamera}</span>
         </button>
 
@@ -146,9 +146,9 @@ export function CashView({ t, onSpeak, autoSpeak }: CashViewProps) {
           type="button"
           onClick={() => uploadInputRef.current?.click()}
           disabled={loading}
-          className="w-full min-h-[56px] px-6 py-3 rounded-2xl border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-3 cursor-pointer disabled:opacity-60 transition-colors"
+          className="ns-btn ns-btn-secondary w-full min-h-[56px] px-6 py-3 rounded-[0.8rem] border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-3 cursor-pointer disabled:opacity-60 transition-colors"
         >
-          <Upload className="w-5 h-5 shrink-0" aria-hidden="true" />
+          <Upload className="w-6 h-6 shrink-0" aria-hidden="true" />
           <span>{t.uploadPhoto}</span>
         </button>
 
@@ -156,9 +156,9 @@ export function CashView({ t, onSpeak, autoSpeak }: CashViewProps) {
           type="button"
           onClick={handlePractice}
           disabled={loading}
-          className="w-full min-h-[56px] px-6 py-3 rounded-2xl border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-canvas)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-3 cursor-pointer disabled:opacity-60 transition-colors"
+          className="ns-btn ns-btn-secondary w-full min-h-[56px] px-6 py-3 rounded-[0.8rem] border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-canvas)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-3 cursor-pointer disabled:opacity-60 transition-colors"
         >
-          <Play className="w-5 h-5 shrink-0" aria-hidden="true" />
+          <Play className="w-6 h-6 shrink-0" aria-hidden="true" />
           <span>{t.cashPracticeBtn}</span>
         </button>
       </section>
@@ -279,11 +279,11 @@ export function CashView({ t, onSpeak, autoSpeak }: CashViewProps) {
               </dl>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <button
                 type="button"
                 onClick={() => announce(result)}
-                className="min-h-[56px] px-5 py-3 rounded-xl border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                className="ns-btn ns-btn-secondary w-full min-h-[56px] px-5 py-3 rounded-[0.8rem] border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-2 cursor-pointer transition-colors"
               >
                 <RotateCcw className="w-5 h-5 shrink-0" aria-hidden="true" />
                 <span>Read result aloud</span>
@@ -291,7 +291,7 @@ export function CashView({ t, onSpeak, autoSpeak }: CashViewProps) {
               <button
                 type="button"
                 onClick={handleClear}
-                className="min-h-[56px] px-5 py-3 rounded-xl border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-canvas)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                className="ns-btn ns-btn-secondary w-full min-h-[56px] px-5 py-3 rounded-[0.8rem] border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-canvas)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-2 cursor-pointer transition-colors"
               >
                 <Trash2 className="w-5 h-5 shrink-0" aria-hidden="true" />
                 <span>Clear result</span>

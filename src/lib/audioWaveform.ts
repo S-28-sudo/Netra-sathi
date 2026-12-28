@@ -135,3 +135,78 @@ export function formatAudioLevelLabel(level: AudioLevelCategory): string {
       return 'Quiet';
   }
 }
+
+/**
+ * Smoothly interpolates bar heights with a fast attack and gentle release so
+ * live speech activity feels fluid and readable for low-vision users.
+ */
+export function smoothWaveformBars(
+  previous: ArrayLike<number>,
+  target: ArrayLike<number>,
+  attack = 0.52,
+  release = 0.2
+): number[] {
+  const len = target ? target.length : 0;
+  if (len === 0) return [];
+  const safeAttack = Math.min(1, Math.max(0.01, attack));
+  const safeRelease = Math.min(1, Math.max(0.01, release));
+
+  return Array.from({ length: len }, (_, i) => {
+    const t = Number(target[i]);
+    const safeTarget = Number.isFinite(t) ? Math.min(1, Math.max(MIN_BAR, t)) : MIN_BAR;
+    const p = i < previous.length ? Number(previous[i]) : MIN_BAR;
+    const safePrev = Number.isFinite(p) ? Math.min(1, Math.max(MIN_BAR, p)) : MIN_BAR;
+    const rate = safeTarget >= safePrev ? safeAttack : safeRelease;
+    const next = safePrev + (safeTarget - safePrev) * rate;
+    return Number(Math.min(1, Math.max(MIN_BAR, next)).toFixed(4));
+  });
+}
+
+/**
+ * Tracks gently decaying peak-hold caps above active frequency bars.
+ */
+export function updatePeakCaps(
+  previousPeaks: ArrayLike<number>,
+  currentBars: ArrayLike<number>,
+  decay = 0.018
+): number[] {
+  const len = currentBars ? currentBars.length : 0;
+  if (len === 0) return [];
+  const safeDecay = Math.max(0, decay);
+
+  return Array.from({ length: len }, (_, i) => {
+    const curRaw = Number(currentBars[i]);
+    const cur = Number.isFinite(curRaw) ? Math.min(1, Math.max(MIN_BAR, curRaw)) : MIN_BAR;
+    const prevRaw = i < previousPeaks.length ? Number(previousPeaks[i]) : MIN_BAR;
+    const prev = Number.isFinite(prevRaw) ? Math.min(1, Math.max(MIN_BAR, prevRaw)) : MIN_BAR;
+    const next = cur >= prev ? cur : Math.max(cur, prev - safeDecay);
+    return Number(next.toFixed(4));
+  });
+}
+
+/**
+ * Converts Web Audio byte time-domain samples (0..255, silence at 128) into a
+ * normalized -1..1 array for continuous oscilloscope waveform rendering.
+ */
+export function computeTimeDomainWave(
+  timeDomainData: ArrayLike<number>,
+  pointCount: number
+): number[] {
+  const safeCount = Math.max(0, Math.floor(pointCount));
+  if (safeCount === 0) return [];
+  if (!timeDomainData || timeDomainData.length === 0) {
+    return Array.from({ length: safeCount }, () => 0);
+  }
+
+  const len = timeDomainData.length;
+  return Array.from({ length: safeCount }, (_, i) => {
+    const idx = Math.min(len - 1, Math.floor((i / Math.max(1, safeCount - 1)) * (len - 1)));
+    const raw = Number(timeDomainData[idx]);
+    if (!Number.isFinite(raw)) return 0;
+    const centered = (Math.min(255, Math.max(0, raw)) - 128) / 128;
+    // Slight perceptual gain so conversational voice reads clearly
+    const amplified = Math.max(-1, Math.min(1, centered * 1.65));
+    return Number(amplified.toFixed(4));
+  });
+}
+

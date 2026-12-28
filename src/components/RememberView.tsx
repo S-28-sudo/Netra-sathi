@@ -271,15 +271,15 @@ export function RememberView({
       </div>
 
       {/* Mode switcher with aria-pressed + icon + underline */}
-      <div role="group" aria-label="Reminders or voice notes" className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div role="group" aria-label="Reminders or voice notes" className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <button
           type="button"
           aria-pressed={subTab === 'reminders'}
           onClick={() => setSubTab('reminders')}
-          className={`min-h-[56px] px-5 py-3 rounded-xl border-2 text-base font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors ${
+          className={`ns-btn w-full min-h-[56px] px-5 py-3 rounded-[0.8rem] border-2 text-base font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors ${
             subTab === 'reminders'
-              ? 'bg-[var(--color-surface-muted)] border-[var(--color-focus)] text-[var(--color-ink)] underline decoration-2 underline-offset-4'
-              : 'bg-[var(--color-surface)] border-[var(--color-hairline)] hover:border-[var(--color-focus)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]'
+              ? 'ns-btn-selected bg-[var(--color-surface-muted)] border-[var(--color-focus)] text-[var(--color-ink)] underline decoration-2 underline-offset-4'
+              : 'ns-btn-secondary bg-[var(--color-surface)] border-[var(--color-hairline)] hover:border-[var(--color-focus)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]'
           }`}
         >
           {subTab === 'reminders' && <Check className="w-5 h-5 shrink-0" aria-hidden="true" />}
@@ -291,10 +291,10 @@ export function RememberView({
           type="button"
           aria-pressed={subTab === 'notes'}
           onClick={() => setSubTab('notes')}
-          className={`min-h-[56px] px-5 py-3 rounded-xl border-2 text-base font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors ${
+          className={`ns-btn w-full min-h-[56px] px-5 py-3 rounded-[0.8rem] border-2 text-base font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors ${
             subTab === 'notes'
-              ? 'bg-[var(--color-surface-muted)] border-[var(--color-focus)] text-[var(--color-ink)] underline decoration-2 underline-offset-4'
-              : 'bg-[var(--color-surface)] border-[var(--color-hairline)] hover:border-[var(--color-focus)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]'
+              ? 'ns-btn-selected bg-[var(--color-surface-muted)] border-[var(--color-focus)] text-[var(--color-ink)] underline decoration-2 underline-offset-4'
+              : 'ns-btn-secondary bg-[var(--color-surface)] border-[var(--color-hairline)] hover:border-[var(--color-focus)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]'
           }`}
         >
           {subTab === 'notes' && <Check className="w-5 h-5 shrink-0" aria-hidden="true" />}
@@ -313,25 +313,25 @@ export function RememberView({
 
             <div className="space-y-2">
               <p className="text-sm font-bold text-[var(--color-ink-muted)]">{t.reminderPresets}</p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 gap-4">
                 <button
                   type="button"
                   onClick={() => applyPreset('Clinic appointment', 'appointment', 120)}
-                  className="min-h-[56px] px-4 py-2 rounded-xl border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-canvas)] text-[var(--color-ink)] text-base font-bold hover:bg-[var(--color-surface-muted)] cursor-pointer transition-colors"
+                  className="ns-btn ns-btn-secondary w-full min-h-[56px] px-4 py-2 rounded-[0.8rem] border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-canvas)] text-[var(--color-ink)] text-base font-bold hover:bg-[var(--color-surface-muted)] cursor-pointer transition-colors"
                 >
                   Clinic visit (+2h)
                 </button>
                 <button
                   type="button"
                   onClick={() => applyPreset('Evening medicine check', 'medicine', 360)}
-                  className="min-h-[56px] px-4 py-2 rounded-xl border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-canvas)] text-[var(--color-ink)] text-base font-bold hover:bg-[var(--color-surface-muted)] cursor-pointer transition-colors"
+                  className="ns-btn ns-btn-secondary w-full min-h-[56px] px-4 py-2 rounded-[0.8rem] border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-canvas)] text-[var(--color-ink)] text-base font-bold hover:bg-[var(--color-surface-muted)] cursor-pointer transition-colors"
                 >
                   Medicine check (+6h)
                 </button>
                 <button
                   type="button"
                   onClick={() => applyPreset('Call family member', 'personal', 60)}
-                  className="min-h-[56px] px-4 py-2 rounded-xl border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-canvas)] text-[var(--color-ink)] text-base font-bold hover:bg-[var(--color-surface-muted)] cursor-pointer transition-colors"
+                  className="ns-btn ns-btn-secondary w-full min-h-[56px] px-4 py-2 rounded-[0.8rem] border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-canvas)] text-[var(--color-ink)] text-base font-bold hover:bg-[var(--color-surface-muted)] cursor-pointer transition-colors"
                 >
                   Call family (+1h)
                 </button>
@@ -394,7 +394,7 @@ export function RememberView({
 
             <button
               type="submit"
-              className="w-full min-h-[60px] px-6 py-3 rounded-2xl bg-[var(--color-primary)] text-[var(--color-primary-ink)] border-2 border-[var(--color-primary-border)] hover:bg-[var(--color-primary-hover)] font-bold text-lg cursor-pointer transition-colors"
+              className="ns-btn ns-btn-primary w-full min-h-[60px] px-6 py-3 rounded-[0.8rem] bg-[var(--color-primary)] text-[var(--color-primary-ink)] border-2 border-[var(--color-primary-border)] hover:bg-[var(--color-primary-hover)] font-bold text-lg cursor-pointer transition-colors"
             >
               {t.reminderAddBtn}
             </button>
@@ -403,7 +403,7 @@ export function RememberView({
               <button
                 type="button"
                 onClick={() => void handleEnableNotifications()}
-                className="w-full min-h-[56px] px-4 py-2 rounded-xl border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-canvas)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] text-base font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                className="ns-btn ns-btn-secondary w-full min-h-[56px] px-4 py-2 rounded-[0.8rem] border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-canvas)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] text-base font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors"
               >
                 <Bell className="w-5 h-5 shrink-0" aria-hidden="true" />
                 <span>Enable browser notifications</span>
@@ -454,12 +454,12 @@ export function RememberView({
                         </p>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div className="grid grid-cols-1 gap-4">
                         <button
                           type="button"
                           onClick={() => onSpeak(`${item.title}. ${whenText}`)}
                           aria-label={`Read reminder '${item.title}' aloud`}
-                          className="min-h-[56px] px-4 rounded-lg border-2 border-[var(--color-hairline)] bg-[var(--color-canvas)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-2 cursor-pointer"
+                          className="ns-btn ns-btn-secondary w-full min-h-[56px] px-4 rounded-[0.8rem] border-2 border-[var(--color-hairline)] bg-[var(--color-canvas)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-2 cursor-pointer"
                         >
                           <Play className="w-5 h-5 shrink-0" aria-hidden="true" />
                           <span>Read aloud</span>
@@ -469,7 +469,7 @@ export function RememberView({
                           onClick={() => onToggleReminder(item.id)}
                           aria-pressed={item.completed}
                           aria-label={item.completed ? `Reopen '${item.title}'` : `Mark '${item.title}' done`}
-                          className="min-h-[56px] px-4 rounded-lg border-2 border-[var(--color-hairline)] bg-[var(--color-canvas)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-2 cursor-pointer"
+                          className="ns-btn ns-btn-secondary w-full min-h-[56px] px-4 rounded-[0.8rem] border-2 border-[var(--color-hairline)] bg-[var(--color-canvas)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-2 cursor-pointer"
                         >
                           <Check className="w-5 h-5 shrink-0" aria-hidden="true" />
                           <span>{item.completed ? 'Reopen' : 'Mark done'}</span>
@@ -478,7 +478,7 @@ export function RememberView({
                           type="button"
                           onClick={() => onDeleteReminder(item.id)}
                           aria-label={`Delete reminder '${item.title}'`}
-                          className="min-h-[56px] px-4 rounded-lg border-2 border-[var(--color-crimson)] bg-[var(--color-canvas)] text-[var(--color-ink)] hover:bg-[var(--color-crimson-soft)] font-bold text-base flex items-center justify-center gap-2 cursor-pointer"
+                          className="ns-btn w-full min-h-[56px] px-4 rounded-[0.8rem] border-2 border-[var(--color-crimson)] bg-[var(--color-canvas)] text-[var(--color-ink)] hover:bg-[var(--color-crimson-soft)] font-bold text-base flex items-center justify-center gap-2 cursor-pointer"
                         >
                           <Trash2 className="w-5 h-5 text-[var(--color-crimson)] shrink-0" aria-hidden="true" />
                           <span>Delete</span>
@@ -517,7 +517,7 @@ export function RememberView({
             <button
               type="button"
               onClick={isRecording ? stopRecording : () => void startRecording()}
-              className="w-full min-h-[64px] px-6 py-3 rounded-2xl bg-[var(--color-primary)] text-[var(--color-primary-ink)] border-2 border-[var(--color-primary-border)] hover:bg-[var(--color-primary-hover)] font-bold text-lg flex items-center justify-center gap-3 cursor-pointer transition-colors"
+              className="ns-btn ns-btn-primary w-full min-h-[64px] px-6 py-3 rounded-[0.8rem] bg-[var(--color-primary)] text-[var(--color-primary-ink)] border-2 border-[var(--color-primary-border)] hover:bg-[var(--color-primary-hover)] font-bold text-lg flex items-center justify-center gap-3 cursor-pointer transition-colors"
             >
               {isRecording ? <Square className="w-6 h-6 shrink-0" aria-hidden="true" /> : <Mic className="w-6 h-6 shrink-0" aria-hidden="true" />}
               <span>
@@ -567,11 +567,11 @@ export function RememberView({
                           {note.durationSec}s · {new Date(note.createdAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
                         </p>
                       </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <button
                           type="button"
                           onClick={() => void handlePlayNote(note)}
-                          className="min-h-[56px] px-4 rounded-lg border-2 border-[var(--color-hairline)] bg-[var(--color-canvas)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-2 cursor-pointer"
+                          className="ns-btn ns-btn-secondary w-full min-h-[56px] px-4 rounded-[0.8rem] border-2 border-[var(--color-hairline)] bg-[var(--color-canvas)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-2 cursor-pointer"
                         >
                           {playing ? <Square className="w-5 h-5 shrink-0" aria-hidden="true" /> : <Play className="w-5 h-5 shrink-0" aria-hidden="true" />}
                           <span>{playing ? t.stopLabel : t.playLabel}</span>
@@ -580,7 +580,7 @@ export function RememberView({
                           type="button"
                           onClick={() => handleDeleteNote(note.id, note.title)}
                           aria-label={`Delete voice note '${note.title}'`}
-                          className="min-h-[56px] px-4 rounded-lg border-2 border-[var(--color-crimson)] bg-[var(--color-canvas)] text-[var(--color-ink)] hover:bg-[var(--color-crimson-soft)] font-bold text-base flex items-center justify-center gap-2 cursor-pointer"
+                          className="ns-btn w-full min-h-[56px] px-4 rounded-[0.8rem] border-2 border-[var(--color-crimson)] bg-[var(--color-canvas)] text-[var(--color-ink)] hover:bg-[var(--color-crimson-soft)] font-bold text-base flex items-center justify-center gap-2 cursor-pointer"
                         >
                           <Trash2 className="w-5 h-5 text-[var(--color-crimson)] shrink-0" aria-hidden="true" />
                           <span>Delete</span>

@@ -135,15 +135,15 @@ export function ReadView({
       </div>
 
       {/* Mode switcher using semantic button group with aria-pressed + icon + underline */}
-      <div role="group" aria-label="Reading mode" className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div role="group" aria-label="Reading mode" className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <button
           type="button"
           aria-pressed={mode === 'text'}
           onClick={() => { onModeChange('text'); setResult(null); setPreviewUrl(null); setError(null); setStatusMessage('Switched to printed text mode.'); }}
-          className={`min-h-[56px] px-5 py-3 rounded-xl border-2 text-base font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors ${
+          className={`ns-btn w-full min-h-[56px] px-5 py-3 rounded-[0.8rem] border-2 text-base font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors ${
             mode === 'text'
-              ? 'bg-[var(--color-surface-muted)] border-[var(--color-focus)] text-[var(--color-ink)] underline decoration-2 underline-offset-4'
-              : 'bg-[var(--color-surface)] border-[var(--color-hairline)] hover:border-[var(--color-focus)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]'
+              ? 'ns-btn-selected bg-[var(--color-surface-muted)] border-[var(--color-focus)] text-[var(--color-ink)] underline decoration-2 underline-offset-4'
+              : 'ns-btn-secondary bg-[var(--color-surface)] border-[var(--color-hairline)] hover:border-[var(--color-focus)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]'
           }`}
         >
           {mode === 'text' && <Check className="w-5 h-5 shrink-0" aria-hidden="true" />}
@@ -155,10 +155,10 @@ export function ReadView({
           type="button"
           aria-pressed={mode === 'medicine'}
           onClick={() => { onModeChange('medicine'); setResult(null); setPreviewUrl(null); setError(null); setStatusMessage('Switched to medicine label mode.'); }}
-          className={`min-h-[56px] px-5 py-3 rounded-xl border-2 text-base font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors ${
+          className={`ns-btn w-full min-h-[56px] px-5 py-3 rounded-[0.8rem] border-2 text-base font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors ${
             mode === 'medicine'
-              ? 'bg-[var(--color-surface-muted)] border-[var(--color-focus)] text-[var(--color-ink)] underline decoration-2 underline-offset-4'
-              : 'bg-[var(--color-surface)] border-[var(--color-hairline)] hover:border-[var(--color-focus)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]'
+              ? 'ns-btn-selected bg-[var(--color-surface-muted)] border-[var(--color-focus)] text-[var(--color-ink)] underline decoration-2 underline-offset-4'
+              : 'ns-btn-secondary bg-[var(--color-surface)] border-[var(--color-hairline)] hover:border-[var(--color-focus)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]'
           }`}
         >
           {mode === 'medicine' && <Check className="w-5 h-5 shrink-0" aria-hidden="true" />}
@@ -181,8 +181,8 @@ export function ReadView({
         </div>
       )}
 
-      {/* Single-column capture actions — one primary button (#FFD60A) */}
-      <section aria-label="Capture image" className="space-y-3">
+      {/* Single-column capture actions — one primary button */}
+      <section aria-label="Capture image" className="space-y-4">
         <input
           ref={cameraInputRef}
           id="read-camera-input"
@@ -215,9 +215,9 @@ export function ReadView({
           type="button"
           onClick={() => cameraInputRef.current?.click()}
           disabled={loading}
-          className="w-full min-h-[64px] px-6 py-3 rounded-2xl bg-[var(--color-primary)] text-[var(--color-primary-ink)] border-2 border-[var(--color-primary-border)] hover:bg-[var(--color-primary-hover)] font-bold text-lg flex items-center justify-center gap-3 cursor-pointer disabled:opacity-60 transition-colors"
+          className="ns-btn-capture ns-btn-primary w-full min-h-[64px] px-6 py-4 rounded-[0.8rem] bg-[var(--color-primary)] text-[var(--color-primary-ink)] border-2 border-[var(--color-primary-border)] hover:bg-[var(--color-primary-hover)] font-bold text-lg flex items-center justify-center gap-3 cursor-pointer disabled:opacity-60 transition-colors"
         >
-          <Camera className="w-6 h-6 shrink-0" aria-hidden="true" />
+          <Camera className="w-7 h-7 shrink-0" aria-hidden="true" />
           <span>{t.scanCamera}</span>
         </button>
 
@@ -225,9 +225,9 @@ export function ReadView({
           type="button"
           onClick={() => uploadInputRef.current?.click()}
           disabled={loading}
-          className="w-full min-h-[56px] px-6 py-3 rounded-2xl border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-3 cursor-pointer disabled:opacity-60 transition-colors"
+          className="ns-btn ns-btn-secondary w-full min-h-[56px] px-6 py-3 rounded-[0.8rem] border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-3 cursor-pointer disabled:opacity-60 transition-colors"
         >
-          <Upload className="w-5 h-5 shrink-0" aria-hidden="true" />
+          <Upload className="w-6 h-6 shrink-0" aria-hidden="true" />
           <span>{t.uploadPhoto}</span>
         </button>
 
@@ -235,9 +235,9 @@ export function ReadView({
           type="button"
           onClick={handlePractice}
           disabled={loading}
-          className="w-full min-h-[56px] px-6 py-3 rounded-2xl border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-canvas)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-3 cursor-pointer disabled:opacity-60 transition-colors"
+          className="ns-btn ns-btn-secondary w-full min-h-[56px] px-6 py-3 rounded-[0.8rem] border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-canvas)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-3 cursor-pointer disabled:opacity-60 transition-colors"
         >
-          <Play className="w-5 h-5 shrink-0" aria-hidden="true" />
+          <Play className="w-6 h-6 shrink-0" aria-hidden="true" />
           <span>{t.tryPracticeSample}</span>
         </button>
       </section>
@@ -346,36 +346,43 @@ export function ReadView({
               </div>
             )}
 
-            <ol className="space-y-3" aria-label={t.lineByLine}>
-              {result.lines.map((line, idx) => (
-                <li key={`${idx}-${line.slice(0, 12)}`}>
-                  <button
-                    type="button"
-                    onClick={() => { setIsPaused(false); onSpeak(line); }}
-                    className="group w-full min-h-[60px] p-4 rounded-2xl border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-muted)] text-left flex items-start gap-3 cursor-pointer transition-colors"
-                  >
-                    <span className="font-mono text-base font-bold text-[var(--color-ink-muted)] tabular-nums shrink-0 pt-0.5">
-                      {String(idx + 1).padStart(2, '0')}.
-                    </span>
-                    <span className="text-base leading-relaxed text-[var(--color-ink)] break-words flex-1">
-                      {line}
-                    </span>
-                    <span className="shrink-0 inline-flex items-center gap-1.5 text-sm font-bold text-[var(--color-ink-muted)] group-hover:text-[var(--color-ink)] pt-0.5">
-                      <Volume2 className="w-5 h-5 shrink-0" aria-hidden="true" />
-                      <span className="hidden sm:inline">Speak</span>
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ol>
+            {result.lines.length === 0 ? (
+              <div role="status" aria-live="polite" className="rounded-2xl border-2 border-[var(--color-ochre)] bg-[var(--color-ochre-soft)] p-5 flex items-start gap-3 text-base text-[var(--color-ink)]">
+                <AlertTriangle className="w-6 h-6 text-[var(--color-ochre)] shrink-0 mt-0.5" aria-hidden="true" />
+                <span>No readable text was found in this image. Try taking a clearer photo in good light.</span>
+              </div>
+            ) : (
+              <ol className="space-y-3" aria-label={t.lineByLine}>
+                {result.lines.map((line, idx) => (
+                  <li key={`${idx}-${line.slice(0, 12)}`}>
+                    <button
+                      type="button"
+                      onClick={() => { setIsPaused(false); onSpeak(line); }}
+                      className="group w-full min-h-[60px] p-4 rounded-2xl border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-muted)] text-left flex items-start gap-3 cursor-pointer transition-colors"
+                    >
+                      <span className="font-mono text-base font-bold text-[var(--color-ink-muted)] tabular-nums shrink-0 pt-0.5">
+                        {String(idx + 1).padStart(2, '0')}.
+                      </span>
+                      <span className="text-base leading-relaxed text-[var(--color-ink)] break-words flex-1">
+                        {line}
+                      </span>
+                      <span className="shrink-0 inline-flex items-center gap-1.5 text-sm font-bold text-[var(--color-ink-muted)] group-hover:text-[var(--color-ink)] pt-0.5">
+                        <Volume2 className="w-5 h-5 shrink-0" aria-hidden="true" />
+                        <span className="hidden sm:inline">Speak</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            )}
 
             {/* Optional read-aloud controls */}
-            <div className="space-y-3 pt-4 border-t-2 border-[var(--color-hairline-subtle)]">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="space-y-4 pt-4 border-t-2 border-[var(--color-hairline-subtle)]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <button
                   type="button"
                   onClick={() => announceResult(result)}
-                  className="min-h-[56px] px-4 py-3 rounded-xl border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                  className="ns-btn ns-btn-secondary w-full min-h-[56px] px-4 py-3 rounded-[0.8rem] border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-2 cursor-pointer transition-colors"
                 >
                   <RotateCcw className="w-5 h-5 shrink-0" aria-hidden="true" />
                   <span>Read aloud</span>
@@ -391,7 +398,7 @@ export function ReadView({
                       setIsPaused(true);
                     }
                   }}
-                  className="min-h-[56px] px-4 py-3 rounded-xl border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-canvas)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                  className="ns-btn ns-btn-secondary w-full min-h-[56px] px-4 py-3 rounded-[0.8rem] border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-canvas)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-2 cursor-pointer transition-colors"
                 >
                   {isPaused ? <Play className="w-5 h-5 shrink-0" aria-hidden="true" /> : <Pause className="w-5 h-5 shrink-0" aria-hidden="true" />}
                   <span>{isPaused ? t.resumeReading : t.pauseReading}</span>
@@ -399,31 +406,30 @@ export function ReadView({
                 <button
                   type="button"
                   onClick={() => { onStopSpeech(); setIsPaused(false); }}
-                  className="min-h-[56px] px-4 py-3 rounded-xl border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-canvas)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                  className="ns-btn ns-btn-secondary w-full min-h-[56px] px-4 py-3 rounded-[0.8rem] border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-canvas)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-2 cursor-pointer transition-colors"
                 >
                   <Square className="w-5 h-5 shrink-0" aria-hidden="true" />
                   <span>{t.stopSpeaking}</span>
                 </button>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button
                   type="button"
                   onClick={() => void handleCopyAll()}
-                  className="min-h-[56px] px-4 py-3 rounded-xl border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                  disabled={result.lines.length === 0}
+                  className="ns-btn ns-btn-secondary w-full min-h-[56px] px-4 py-3 rounded-[0.8rem] border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
                 >
                   <Copy className="w-5 h-5 shrink-0" aria-hidden="true" />
                   <span>Copy all text</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={handleClear}
-                  className="min-h-[56px] px-4 py-3 rounded-xl border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-canvas)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-2 cursor-pointer transition-colors"
-                >
-                  <Trash2 className="w-5 h-5 shrink-0" aria-hidden="true" />
-                  <span>Clear result</span>
-                </button>
               </div>
+
+              <button
+                type="button"
+                onClick={handleClear}
+                className="ns-btn ns-btn-secondary w-full min-h-[56px] px-4 py-3 rounded-[0.8rem] border-2 border-[var(--color-hairline)] hover:border-[var(--color-focus)] bg-[var(--color-canvas)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)] font-bold text-base flex items-center justify-center gap-2 cursor-pointer transition-colors"
+              >
+                <Trash2 className="w-5 h-5 shrink-0" aria-hidden="true" />
+                <span>Clear result</span>
+              </button>
             </div>
           </div>
         )}

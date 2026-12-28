@@ -92,15 +92,15 @@ export function SettingsView({
           )}
           <span>Display theme</span>
         </h2>
-        <div role="group" aria-labelledby="theme-heading" className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div role="group" aria-labelledby="theme-heading" className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <button
             type="button"
             aria-pressed={settings.highContrast}
             onClick={() => onUpdateSettings({ ...settings, highContrast: true })}
-            className={`min-h-[56px] px-4 py-3 rounded-xl border-2 text-base font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors ${
+            className={`ns-btn w-full min-h-[56px] px-4 py-3 rounded-[0.8rem] border-2 text-base font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors ${
               settings.highContrast
-                ? 'bg-[var(--color-surface-muted)] border-[var(--color-focus)] text-[var(--color-ink)] underline decoration-2 underline-offset-4'
-                : 'bg-[var(--color-canvas)] border-[var(--color-hairline)] hover:border-[var(--color-focus)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]'
+                ? 'ns-btn-selected bg-[var(--color-surface-muted)] border-[var(--color-focus)] text-[var(--color-ink)] underline decoration-2 underline-offset-4'
+                : 'ns-btn-secondary bg-[var(--color-canvas)] border-[var(--color-hairline)] hover:border-[var(--color-focus)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]'
             }`}
           >
             {settings.highContrast && <Check className="w-5 h-5 shrink-0" aria-hidden="true" />}
@@ -112,10 +112,10 @@ export function SettingsView({
             type="button"
             aria-pressed={!settings.highContrast}
             onClick={() => onUpdateSettings({ ...settings, highContrast: false })}
-            className={`min-h-[56px] px-4 py-3 rounded-xl border-2 text-base font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors ${
+            className={`ns-btn w-full min-h-[56px] px-4 py-3 rounded-[0.8rem] border-2 text-base font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors ${
               !settings.highContrast
-                ? 'bg-[var(--color-surface-muted)] border-[var(--color-focus)] text-[var(--color-ink)] underline decoration-2 underline-offset-4'
-                : 'bg-[var(--color-canvas)] border-[var(--color-hairline)] hover:border-[var(--color-focus)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]'
+                ? 'ns-btn-selected bg-[var(--color-surface-muted)] border-[var(--color-focus)] text-[var(--color-ink)] underline decoration-2 underline-offset-4'
+                : 'ns-btn-secondary bg-[var(--color-canvas)] border-[var(--color-hairline)] hover:border-[var(--color-focus)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]'
             }`}
           >
             {!settings.highContrast && <Check className="w-5 h-5 shrink-0" aria-hidden="true" />}
@@ -132,7 +132,7 @@ export function SettingsView({
             <Globe className="w-6 h-6 shrink-0" aria-hidden="true" />
             <span>{t.languageLabel}</span>
           </h2>
-          <div role="group" aria-labelledby="language-heading" className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div role="group" aria-labelledby="language-heading" className="grid grid-cols-1 gap-4">
             {LANGUAGES.map((lang) => {
               const active = settings.language === lang.code;
               return (
@@ -141,10 +141,10 @@ export function SettingsView({
                   type="button"
                   aria-pressed={active}
                   onClick={() => onUpdateSettings({ ...settings, language: lang.code })}
-                  className={`min-h-[56px] px-4 py-2 rounded-xl text-base font-bold border-2 flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                  className={`ns-btn w-full min-h-[56px] px-4 py-2 rounded-[0.8rem] text-base font-bold border-2 flex items-center justify-center gap-2 transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[var(--color-surface-muted)] border-[var(--color-focus)] text-[var(--color-ink)] underline decoration-2 underline-offset-4'
-                      : 'bg-[var(--color-canvas)] text-[var(--color-ink)] border-[var(--color-hairline)] hover:border-[var(--color-focus)] hover:bg-[var(--color-surface-muted)]'
+                      ? 'ns-btn-selected bg-[var(--color-surface-muted)] border-[var(--color-focus)] text-[var(--color-ink)] underline decoration-2 underline-offset-4'
+                      : 'ns-btn-secondary bg-[var(--color-canvas)] text-[var(--color-ink)] border-[var(--color-hairline)] hover:border-[var(--color-focus)] hover:bg-[var(--color-surface-muted)]'
                   }`}
                 >
                   {active && <Check className="w-5 h-5 shrink-0" aria-hidden="true" />}
@@ -166,7 +166,7 @@ export function SettingsView({
             <Type className="w-6 h-6 shrink-0" aria-hidden="true" />
             <span>{t.textSizeLabel}</span>
           </h2>
-          <div role="group" aria-labelledby="text-size-heading" className="grid grid-cols-1 gap-3">
+          <div role="group" aria-labelledby="text-size-heading" className="grid grid-cols-1 gap-4">
             {([
               { value: 'normal', label: `${t.textNormal} — 20px` },
               { value: 'large', label: `${t.textLarge} — 22px` },
@@ -179,10 +179,10 @@ export function SettingsView({
                   type="button"
                   aria-pressed={active}
                   onClick={() => onUpdateSettings({ ...settings, textScale: opt.value })}
-                  className={`min-h-[56px] px-4 py-3 rounded-xl text-base font-bold border-2 flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                  className={`ns-btn w-full min-h-[56px] px-4 py-3 rounded-[0.8rem] text-base font-bold border-2 flex items-center justify-center gap-2 transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[var(--color-surface-muted)] border-[var(--color-focus)] text-[var(--color-ink)] underline decoration-2 underline-offset-4'
-                      : 'bg-[var(--color-canvas)] border-[var(--color-hairline)] hover:border-[var(--color-focus)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]'
+                      ? 'ns-btn-selected bg-[var(--color-surface-muted)] border-[var(--color-focus)] text-[var(--color-ink)] underline decoration-2 underline-offset-4'
+                      : 'ns-btn-secondary bg-[var(--color-canvas)] border-[var(--color-hairline)] hover:border-[var(--color-focus)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]'
                   }`}
                 >
                   {active && <Check className="w-5 h-5 shrink-0" aria-hidden="true" />}
@@ -194,7 +194,7 @@ export function SettingsView({
         </div>
 
         <div className="border-t-2 border-[var(--color-hairline-subtle)] pt-5 space-y-5">
-          <label className="flex items-start justify-between gap-4 min-h-[56px] cursor-pointer">
+          <label htmlFor="setting-demo-mode" className="flex items-start justify-between gap-4 min-h-[56px] cursor-pointer">
             <div className="space-y-1">
               <span className="block text-base font-bold text-[var(--color-ink)]">
                 {t.safetyModeLabel}
@@ -204,6 +204,7 @@ export function SettingsView({
               </span>
             </div>
             <input
+              id="setting-demo-mode"
               type="checkbox"
               checked={settings.demoMode}
               onChange={(e) => onUpdateSettings({ ...settings, demoMode: e.target.checked })}
@@ -211,7 +212,7 @@ export function SettingsView({
             />
           </label>
 
-          <label className="flex items-start justify-between gap-4 min-h-[56px] pt-4 border-t border-[var(--color-hairline)] cursor-pointer">
+          <label htmlFor="setting-auto-speak" className="flex items-start justify-between gap-4 min-h-[56px] pt-4 border-t border-[var(--color-hairline)] cursor-pointer">
             <div className="space-y-1">
               <span className="block text-base font-bold text-[var(--color-ink)]">
                 Read results aloud automatically
@@ -221,6 +222,7 @@ export function SettingsView({
               </span>
             </div>
             <input
+              id="setting-auto-speak"
               type="checkbox"
               checked={settings.autoSpeak}
               onChange={(e) => onUpdateSettings({ ...settings, autoSpeak: e.target.checked })}
@@ -282,7 +284,7 @@ export function SettingsView({
                     setContactStatus(`Removed trusted contact "${contact.name}".`);
                   }}
                   aria-label={`Remove contact '${contact.name}'`}
-                  className="min-h-[56px] px-4 rounded-lg border-2 border-[var(--color-crimson)] text-[var(--color-ink)] hover:bg-[var(--color-crimson-soft)] font-bold text-base flex items-center gap-2 shrink-0 cursor-pointer"
+                  className="ns-btn min-h-[56px] px-4 rounded-[0.8rem] border-2 border-[var(--color-crimson)] text-[var(--color-ink)] hover:bg-[var(--color-crimson-soft)] font-bold text-base flex items-center gap-2 shrink-0 cursor-pointer"
                 >
                   <Trash2 className="w-5 h-5 text-[var(--color-crimson)]" aria-hidden="true" />
                   <span>Remove</span>
@@ -352,7 +354,7 @@ export function SettingsView({
           <button
             type="submit"
             disabled={contacts.length >= 3}
-            className="w-full min-h-[60px] px-6 py-3 rounded-2xl bg-[var(--color-primary)] text-[var(--color-primary-ink)] border-2 border-[var(--color-primary-border)] hover:bg-[var(--color-primary-hover)] font-bold text-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 transition-colors"
+            className="ns-btn ns-btn-primary w-full min-h-[60px] px-6 py-3 rounded-[0.8rem] bg-[var(--color-primary)] text-[var(--color-primary-ink)] border-2 border-[var(--color-primary-border)] hover:bg-[var(--color-primary-hover)] font-bold text-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 transition-colors"
           >
             <Plus className="w-6 h-6 shrink-0" aria-hidden="true" />
             <span>{t.contactAddBtn}</span>

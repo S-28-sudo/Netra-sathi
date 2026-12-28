@@ -6,45 +6,61 @@
   --font-body: "Atkinson Hyperlegible", "Noto Sans Devanagari", "Noto Sans Oriya", system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Light theme tokens (high-contrast accessible option) */
+  /* Light theme tokens */
   --color-canvas: #ffffff;
-  --color-surface: #f4f4f2;
-  --color-surface-muted: #e6e6e2;
-  --color-ink: #000000;
-  --color-ink-muted: #262626;
-  --color-hairline: #404040;
-  --color-hairline-subtle: #666666;
+  --color-surface: #ffffff;
+  --color-surface-muted: #e8eef7;
+  --color-ink: #111111;
+  --color-ink-muted: #333333;
+  --color-hairline: #111111;
+  --color-hairline-subtle: #4b5563;
 
-  --color-primary: #ffd60a;
-  --color-primary-hover: #f0c400;
-  --color-primary-ink: #000000;
-  --color-primary-border: #000000;
+  --color-primary: #0b3d91;
+  --color-primary-hover: #082e70;
+  --color-primary-ink: #ffffff;
+  --color-primary-border: #0b3d91;
 
-  --color-banyan: #004d40;
-  --color-banyan-hover: #00332b;
-  --color-banyan-soft: #e0f2ef;
+  --color-banyan: #0b3d91;
+  --color-banyan-hover: #082e70;
+  --color-banyan-soft: #e8eef7;
   --color-ochre: #7a3400;
   --color-ochre-soft: #fff4e2;
   --color-crimson: #991b1b;
   --color-crimson-hover: #7f1d1d;
   --color-crimson-soft: #fde8e8;
-  --color-focus: #000000;
+  --color-focus: #0b3d91;
 }
 
 @layer base {
   html {
+    --bg: #ffffff;
+    --text: #111111;
+    --primary: #0b3d91;
+    --primary-text: #ffffff;
+    --secondary-bg: #ffffff;
+    --secondary-text: #111111;
+    --secondary-border: #111111;
+
     font-family: var(--font-body);
     font-size: 20px;
     line-height: 1.5;
-    background-color: var(--color-canvas);
-    color: var(--color-ink);
+    background-color: var(--bg);
+    color: var(--text);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    scroll-padding-top: 24px;
+    scroll-padding-top: 1.2rem;
   }
 
   /* High-contrast dark theme (default for low-vision users) */
   html.dark {
+    --bg: #000000;
+    --text: #ffffff;
+    --primary: #ffd60a;
+    --primary-text: #000000;
+    --secondary-bg: #111111;
+    --secondary-text: #ffffff;
+    --secondary-border: #8f8f8f;
+
     --color-canvas: #000000;
     --color-surface: #111111;
     --color-surface-muted: #1f1f1f;
@@ -71,8 +87,8 @@
 
   body {
     margin: 0;
-    background-color: var(--color-canvas);
-    color: var(--color-ink);
+    background-color: var(--bg);
+    color: var(--text);
     min-height: 100vh;
     line-height: 1.5;
   }
@@ -122,6 +138,94 @@
   input[type="checkbox"] {
     accent-color: var(--color-primary);
   }
+}
+
+/* Light-mode overrides (unlayered so they cleanly beat Tailwind @layer utilities only when light mode is active) */
+html:not(.dark) main h1 {
+  font-size: 1.7rem; /* 34px at 20px root */
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+/* Light-mode mobile-first layout spacing (24px side padding, 16px gaps) */
+html:not(.dark) .ns-shell-pad {
+  padding-inline: 1.2rem; /* 24px */
+}
+
+html:not(.dark) .ns-stack-gap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem; /* 16px */
+}
+
+/* Light-mode button sizing (all rem + min-height so 200% text scaling never clips) */
+html:not(.dark) .ns-btn {
+  min-height: 4.8rem; /* 96px */
+  border-radius: 0.8rem; /* 16px */
+  font-size: 1.2rem; /* 24px */
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+html:not(.dark) .ns-btn-home-main {
+  min-height: 8rem; /* 160px */
+  border-radius: 0.8rem; /* 16px */
+  font-size: 1.2rem; /* 24px */
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+html:not(.dark) .ns-btn-capture {
+  min-height: 10rem; /* 200px */
+  border-radius: 0.8rem; /* 16px */
+  font-size: 1.2rem; /* 24px */
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+html:not(.dark) .ns-btn-primary {
+  background-color: var(--primary);
+  color: var(--primary-text);
+  border: 2px solid var(--primary);
+}
+
+html:not(.dark) .ns-btn-primary:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+}
+
+html:not(.dark) .ns-btn-secondary {
+  background-color: var(--secondary-bg);
+  color: var(--secondary-text);
+  border: 2px solid var(--secondary-border);
+}
+
+html:not(.dark) .ns-btn-secondary:hover:not(:disabled) {
+  background-color: var(--color-surface-muted);
+  border-color: var(--primary);
+}
+
+/* Ensure pressed buttons in light mode show thick #0B3D91 accent border + subtle tint + underline */
+html:not(.dark) .ns-btn-selected {
+  background-color: var(--color-surface-muted);
+  color: var(--text);
+  border: 3px solid var(--primary);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* Keep primary-button inline labels crisp at 24px bold in light mode without overflowing */
+html:not(.dark) .ns-btn-title {
+  font-size: 1.2rem; /* 24px */
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+html:not(.dark) .ns-btn-desc {
+  font-size: 1rem; /* 20px */
+  font-weight: 400;
+  line-height: 1.4;
 }
 
 /* Skip to main content link — first focusable element on every page */
